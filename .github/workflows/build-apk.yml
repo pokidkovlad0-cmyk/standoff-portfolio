@@ -15,8 +15,8 @@ jobs:
           python3 - <<'PY'
           import json, re
           source = open("app/src/main/assets/catalog.js", encoding="utf-8").read()
-          catalog_json = catalog_source.split("=", 1)[1].strip().rstrip(";")
-          items = json.loads(match.group(1))
+          catalog_json = source.split("=", 1)[1].strip().rstrip(";")
+          items = json.loads(catalog_json)
           if len(items) < 1000:
               raise SystemExit(f"Catalog unexpectedly small: {len(items)}")
           ids = [x.get("id") for x in items]
