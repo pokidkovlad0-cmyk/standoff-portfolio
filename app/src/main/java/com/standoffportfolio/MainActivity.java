@@ -26,7 +26,12 @@ public class MainActivity extends Activity {
         public void scheduleReminder(int days) {
             runOnUiThread(() -> {
                 if (days < 1) {
+                    pendingReminderDays = 0;
                     ReminderReceiver.cancel(MainActivity.this);
+                    return;
+                }
+                if (days != 1 && days != 3 && days != 7 && days != 14 && days != 30) {
+                    Toast.makeText(MainActivity.this, "Недопустимый интервал напоминания.", Toast.LENGTH_LONG).show();
                     return;
                 }
                 if (Build.VERSION.SDK_INT >= 33 &&
