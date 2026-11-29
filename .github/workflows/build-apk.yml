@@ -15,7 +15,7 @@ jobs:
           python3 - <<'PY'
           import json, re
           source = open("app/src/main/assets/catalog.js", encoding="utf-8").read()
-          match = re.fullmatch(r"window\\.SO2_CATALOG = (\\[.*\\]);?\\s*", source, re.S)
+          match = re.fullmatch(r"window\.SO2_CATALOG = (\[.*\]);?\s*", source, re.S)
           if not match:
               raise SystemExit("Catalog export format is invalid")
           items = json.loads(match.group(1))
@@ -27,7 +27,7 @@ jobs:
               raise SystemExit("Catalog contains duplicate IDs or codes")
           if any(not x.get("name") or not x.get("category") for x in items):
               raise SystemExit("Catalog contains an item without a name/category")
-          if any(re.fullmatch(r"Sticker New\\d+", x["name"], re.I) for x in items):
+          if any(re.fullmatch(r"Sticker New\d+", x["name"], re.I) for x in items):
               raise SystemExit("Catalog contains placeholder sticker names")
           print(f"Catalog OK: {len(items)} items")
           PY
@@ -36,8 +36,8 @@ jobs:
           python3 - <<'PY'
           import re
           html = open("app/src/main/assets/index.html", encoding="utf-8").read()
-          scripts = re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>', html, re.S)
-          open("/tmp/skin-portfolio.js", "w", encoding="utf-8").write("\\n".join(s for s in scripts if s.strip()))
+          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
+          open("/tmp/skin-portfolio.js", "w", encoding="utf-8").write("\n".join(s for s in scripts if s.strip()))
           PY
           node --check /tmp/skin-portfolio.js
           node --check app/src/main/assets/catalog.js
