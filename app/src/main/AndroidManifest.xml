@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:label="Standoff Portfolio"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:label="Skin Portfolio"
         android:icon="@drawable/ic_launcher"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true">
