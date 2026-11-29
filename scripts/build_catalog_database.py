@@ -60,7 +60,7 @@ def pick(item, *keys):
     return None
 
 def image_url(item):
-    value = pick(item, "image", "imageUrl", "image_url", "imageURL", "img", "icon", "picture", "preview", "imagePath")
+    value = pick(item, "image", "imageUrl", "image_url", "imageURL", "img", "icon", "picture", "preview", "imagePath", "imgUrl", "img_url", "iconUrl", "icon_url", "imageLink", "image_link", "previewUrl", "thumbnail", "texture")
     if isinstance(value, dict):
         value = value.get("url") or value.get("src")
     if not isinstance(value, str) or not value.strip():
@@ -106,6 +106,8 @@ def main():
         print("Catalog enrichment skipped; bundled base catalog retained:", str(exc)[:240])
         return 0
 
+    print("Upstream item count:", len(source))
+    print("Upstream sample keys:", list(source[0].keys()) if source and isinstance(source[0], dict) else "not-object")
     by_name = {}
     for item in source:
         name = pick(item, "name", "Name", "skinName", "title")
@@ -142,6 +144,9 @@ def main():
             details[entry["code"]] = record
             matched += 1
 
+    sample = next((x for x in source if isinstance(x, dict) and pick(x, "name", "Name", "skinName", "title")), {})
+    print("Sample source item:", json.dumps(sample, ensure_ascii=False)[:2200])
+    print("Image-like fields:", {k: (str(v)[:220] if not isinstance(v, (dict, list)) else type(v).__name__) for k, v in sample.items() if any(token in str(k).lower() for token in ("image", "img", "icon", "photo", "preview", "thumb", "texture", "url"))})
     downloaded = 0
     if download_jobs:
         with ThreadPoolExecutor(max_workers=10) as pool:
