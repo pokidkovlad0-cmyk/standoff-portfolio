@@ -5,6 +5,12 @@ import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.provider.MediaStore;
+import android.widget.Toast;
+import java.io.OutputStream;
+import java.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -32,6 +38,35 @@ public class MainActivity extends Activity {
                     ReminderReceiver.schedule(MainActivity.this, days);
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void saveCard(String dataUrl) {
+            if (Build.VERSION.SDK_INT < 29) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Сохранение карточки доступно на Android 10 и новее.", Toast.LENGTH_LONG).show());
+                return;
+            }
+            try {
+                String encoded = dataUrl.substring(dataUrl.indexOf(",") + 1);
+                byte[] bytes = Base64.getDecoder().decode(encoded);
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, "SkinPortfolio-" + System.currentTimeMillis() + ".png");
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Skin Portfolio");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) throw new IllegalStateException("MediaStore insert failed");
+                try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                    if (output == null) throw new IllegalStateException("Output stream unavailable");
+                    output.write(bytes);
+                }
+                values.clear();
+                values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                getContentResolver().update(uri, values, null, null);
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Карточка сохранена в Галерею → Pictures/Skin Portfolio", Toast.LENGTH_LONG).show());
+            } catch (Exception error) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Не удалось сохранить карточку.", Toast.LENGTH_LONG).show());
+            }
         }
 
         @JavascriptInterface
