@@ -21,12 +21,10 @@ function runRestore(payload, options = {}) {
     FileReader: MockFileReader,
     confirm: () => options.confirm !== false,
     alert: message => alerts.push(String(message)),
-    save: function () {
-      globalThis.savedState = s;
-      return options.saveResult !== false;
-    }
+    saveResult: options.saveResult !== false,
+    render: () => {}
   };
-  vm.runInNewContext(restoreSource + ';globalThis.runRestore = restore;', context);
+  vm.runInNewContext('function save(){ globalThis.savedState = s; return saveResult; }\\n' + restoreSource + ';globalThis.runRestore = restore;', context);
   const target = {files: [{size: options.size ?? Buffer.byteLength(JSON.stringify(payload)), content: JSON.stringify(payload)}], value: 'backup.json'};
   context.runRestore({target});
   return {context, original, alerts, target};
