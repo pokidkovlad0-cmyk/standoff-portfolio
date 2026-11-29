@@ -12,6 +12,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build complete offline catalog database
         run: python3 scripts/build_catalog_database.py
+      - name: Validate catalog enrichment output
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("app/src/main/assets/catalog-database.js")
+          if not p.is_file():
+              raise SystemExit("Catalog enrichment script missing")
+          s = p.read_text(encoding="utf-8")
+          if "window.SO2_CATALOG_DETAILS" not in s:
+              raise SystemExit("Catalog enrichment output is malformed")
+          print("Catalog enrichment output present")
+          PY
       - name: Validate catalog data
         run: |
           python3 - <<'PY'
@@ -72,6 +85,7 @@ jobs:
           node --check /tmp/skin-portfolio.js
           node --check app/src/main/assets/catalog.js
           node --check app/src/main/assets/catalog-images.js
+          node --check app/src/main/assets/catalog-database.js
           node <<'JS'
           const fs = require('fs');
           const vm = require('vm');
