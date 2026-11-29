@@ -70,6 +70,25 @@ jobs:
           node --check /tmp/skin-portfolio.js
           node --check app/src/main/assets/catalog.js
           node --check app/src/main/assets/catalog-images.js
+          node <<'JS'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          const context = {window: {}, String, Number, Math};
+          vm.runInNewContext(fs.readFileSync('app/src/main/assets/catalog-images.js', 'utf8'), context);
+          const ns = html.indexOf('function normalizeCatalogText');
+          const ne = html.indexOf('function showCatalogMatches', ns);
+          vm.runInNewContext(html.slice(ns, ne) + ';globalThis.norm=normalizeCatalogText;', context);
+          for (const [query, expected] of [['акр карбон','akr carbon'],['бабочка','butterfly'],['керамбит дракон стекло','karambit dragon glass'],['шарп кейс','sharp']]) {
+            if (context.norm(query) !== expected) throw new Error('Russian search failed: ' + query + ' => ' + context.norm(query));
+          }
+          const is = html.indexOf('function catalogImageFor');
+          const ie = html.indexOf('function showCatalogPreview', is);
+          vm.runInNewContext(html.slice(is, ie) + ';globalThis.imageFor=catalogImageFor;', context);
+          const image = context.imageFor({code:'AKRCarbon', name:'AKR Carbon'});
+          if (image !== 'catalog-images/akr-carbon.png') throw new Error('Catalog image mapping failed: ' + image);
+          console.log('Russian search and offline catalog image mapping OK');
+          JS
       - name: Validate offline, backup, and reminder safeguards
         run: |
           python3 - <<'PY'
