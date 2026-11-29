@@ -63,7 +63,7 @@ function boot(options = {}) {
     save:()=>{if(!context.saveResult){context.s=JSON.parse(context.persistedState);return false;}context.persistedState=JSON.stringify(context.s);return true;},
     saveResult:true,
     confirmResult:true,
-    confirm(){return this.confirmResult;},
+    confirm:()=>context.confirmResult,
     alert: message=>alerts.push(String(message)),
     syncCatalogClear(){},
     Date, Number, Math, String, JSON, Set, console
