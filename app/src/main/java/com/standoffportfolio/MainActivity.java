@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.provider.MediaStore;
 import android.widget.Toast;
 import java.io.OutputStream;
-import java.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -48,7 +47,7 @@ public class MainActivity extends Activity {
             }
             try {
                 String encoded = dataUrl.substring(dataUrl.indexOf(",") + 1);
-                byte[] bytes = Base64.getDecoder().decode(encoded);
+                byte[] bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT);
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.Images.Media.DISPLAY_NAME, "SkinPortfolio-" + System.currentTimeMillis() + ".png");
                 values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
