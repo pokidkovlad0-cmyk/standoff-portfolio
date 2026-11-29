@@ -92,7 +92,7 @@ jobs:
               raise SystemExit(f"Catalog image assets missing: {missing_images[:5]}")
           if "function catalogImageFor(z)" not in html or "catalog-thumb" not in html or "function showCatalogPreview(z)" not in html:
               raise SystemExit("Catalog search image preview is missing")
-          if "бабочка":" not in html or "керамбит":" not in html or "дракон":" not in html:
+          if "бабочка" not in html or "керамбит" not in html or "дракон" not in html:
               raise SystemExit("Russian catalog search aliases are missing")
           cases = sum(x.get("category") == "Кейсы" for x in catalog)
           boxes = sum(x.get("category") == "Боксы" for x in catalog)
