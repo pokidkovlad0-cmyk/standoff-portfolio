@@ -138,6 +138,10 @@ def main():
             unmatched_by_category[entry.get("category", "unknown")] = unmatched_by_category.get(entry.get("category", "unknown"), 0) + 1
             if len(unmatched_samples) < 30:
                 unmatched_samples.append(entry.get("name", ""))
+            # Try the site's predictable image-by-game-ID path even when its
+            # metadata API does not list this item.
+            fallback_url = f"https://standoff-2.com/wp-content/themes/overworld/assets/img/skins/{entry['id']}.png"
+            download_jobs.append((entry["id"], fallback_url))
             continue
         item = next((candidate for candidate in candidates if image_url(candidate)), candidates[0])
         category = entry.get("category", "unknown")
@@ -180,7 +184,7 @@ def main():
                         downloaded += 1
 
     OUT_JS.write_text("window.SO2_CATALOG_DETAILS = " + json.dumps(details, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    print(f"Catalog enrichment: {len(catalog)} base items; {matched} metadata matches; {downloaded} offline images downloaded from {len(download_jobs)} image links.")
+    print(f"Catalog enrichment: {len(catalog)} base items; {matched} metadata matches; {downloaded} offline images downloaded from {len(download_jobs)} image links including ID fallbacks.")
     print("Details generated:", OUT_JS)
     return 0
 
