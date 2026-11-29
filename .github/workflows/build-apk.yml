@@ -16,8 +16,6 @@ jobs:
           import json, re
           source = open("app/src/main/assets/catalog.js", encoding="utf-8").read()
           catalog_json = catalog_source.split("=", 1)[1].strip().rstrip(";")
-          if not match:
-              raise SystemExit("Catalog export format is invalid")
           items = json.loads(match.group(1))
           if len(items) < 1000:
               raise SystemExit(f"Catalog unexpectedly small: {len(items)}")
