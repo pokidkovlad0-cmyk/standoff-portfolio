@@ -35,5 +35,21 @@ window.SO2_IMAGES = {
   "deaglepredator": "catalog-images/desert-eagle-predator.png",
   "m9bayonetuniverse": "catalog-images/m9-bayonet-universe.png",
   "p90ghoul": "catalog-images/p90-ghoul.png",
-  "p90radiation": "catalog-images/p90-radiation.png"
+  "p90radiation": "catalog-images/p90-radiation.png",
+  "akr12-emberbird": "catalog-images/akr12-emberbird.png",
+  "akr12-geometric": "catalog-images/akr12-geometric.png",
+  "akr12-pixel-camouflage": "catalog-images/akr12-pixel-camouflage.png",
+  "awm-sport": "catalog-images/awm-sport.png",
+  "butterfly-fire-storm": "catalog-images/butterfly-fire-storm.png",
+  "butterfly-legacy": "catalog-images/butterfly-legacy.png",
+  "butterfly-ripple": "catalog-images/butterfly-ripple.png",
+  "desert-eagle-dragon-glass": "catalog-images/desert-eagle-dragon-glass.png",
+  "dual-daggers-harmony": "catalog-images/dual-daggers-harmony.png",
+  "f-s-tactical": "catalog-images/f-s-tactical.png",
+  "f-s-venom": "catalog-images/f-s-venom.png",
+  "fang-flare": "catalog-images/fang-flare.png",
+  "knife-butterfly-ripple": "catalog-images/butterfly-ripple.png",
+  "knifefang-flare": "catalog-images/fang-flare.png",
+  "fiveseven-tactical": "catalog-images/f-s-tactical.png",
+  "fiveseven-venom": "catalog-images/f-s-venom.png"
 };
