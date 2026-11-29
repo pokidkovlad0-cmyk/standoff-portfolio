@@ -111,6 +111,9 @@ public class MainActivity extends Activity {
         if (requestCode == REQUEST_NOTIFICATIONS) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED && pendingReminderDays > 0) {
                 ReminderReceiver.schedule(this, pendingReminderDays);
+                Toast.makeText(this, "Разрешение получено. Напоминание включено.", Toast.LENGTH_LONG).show();
+            } else if (pendingReminderDays > 0) {
+                Toast.makeText(this, "Уведомления запрещены. Разреши их в настройках Android, чтобы получать напоминания.", Toast.LENGTH_LONG).show();
             }
             pendingReminderDays = 0;
         }
