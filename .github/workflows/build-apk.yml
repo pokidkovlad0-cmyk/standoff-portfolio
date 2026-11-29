@@ -89,6 +89,8 @@ jobs:
         run: node scripts/test_backup_restore.js
       - name: Test collector goal validation
         run: node scripts/test_goals.js
+      - name: Test portfolio management
+        run: node scripts/test_portfolios.js
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
