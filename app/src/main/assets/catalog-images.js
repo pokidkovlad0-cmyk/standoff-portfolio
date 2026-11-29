@@ -51,5 +51,11 @@ window.SO2_IMAGES = {
   "knife-butterfly-ripple": "catalog-images/butterfly-ripple.png",
   "knifefang-flare": "catalog-images/fang-flare.png",
   "fiveseven-tactical": "catalog-images/f-s-tactical.png",
-  "fiveseven-venom": "catalog-images/f-s-venom.png"
+  "fiveseven-venom": "catalog-images/f-s-venom.png",
+  "m9-bayonet-ancient": "catalog-images/m9-bayonet-ancient.png",
+  "m9-bayonet-blue-blood": "catalog-images/m9-bayonet-blue-blood.png",
+  "karambit-gold": "catalog-images/karambit-gold.png",
+  "kukri-ares": "catalog-images/kukri-ares.png",
+  "knifem9-bayonet-ancient": "catalog-images/m9-bayonet-ancient.png",
+  "knifem9-bayonet-blue-blood": "catalog-images/m9-bayonet-blue-blood.png"
 };
