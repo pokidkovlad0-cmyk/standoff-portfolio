@@ -87,6 +87,8 @@ jobs:
           JS
       - name: Test backup restore safeguards
         run: node scripts/test_backup_restore.js
+      - name: Test collector goal validation
+        run: node scripts/test_goals.js
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
