@@ -109,7 +109,12 @@ def main():
     print("Upstream item count:", len(source))
     print("Upstream sample keys:", list(source[0].keys()) if source and isinstance(source[0], dict) else "not-object")
     by_name = {}
+    by_image_id = {}
     for item in source:
+        url = image_url(item)
+        image_id = Path(urllib.parse.urlparse(url).path).stem if url else ""
+        if image_id.isdigit():
+            by_image_id.setdefault(int(image_id), []).append(item)
         name = pick(item, "name", "Name", "skinName", "title")
         if name:
             by_name.setdefault(norm(name), []).append(item)
@@ -121,7 +126,9 @@ def main():
     unmatched_by_category = {}
     unmatched_samples = []
     for entry in catalog:
-        candidates = by_name.get(norm(entry.get("name")), [])
+        candidates = by_image_id.get(int(entry.get("id", -1)), [])
+        if not candidates:
+            candidates = by_name.get(norm(entry.get("name")), [])
         if not candidates:
             # Try code-like labels after removing common separators.
             candidates = by_name.get(norm(entry.get("code")), [])
