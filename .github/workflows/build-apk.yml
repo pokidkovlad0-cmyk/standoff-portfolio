@@ -77,6 +77,7 @@ jobs:
           html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
           manifest = Path("app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
           receiver = Path("app/src/main/java/com/standoffportfolio/ReminderReceiver.java").read_text(encoding="utf-8")
+          bridge = Path("app/src/main/java/com/standoffportfolio/MainActivity.java").read_text(encoding="utf-8")
           catalog_source = Path("app/src/main/assets/catalog.js").read_text(encoding="utf-8")
           catalog_json = catalog_source.split("=", 1)[1].strip().rstrip(";")
           catalog = json.loads(catalog_json)
@@ -95,6 +96,8 @@ jobs:
               raise SystemExit("Reminder receiver must survive revoked notification permission and reschedule")
           if "android.intent.action.BOOT_COMPLETED" not in manifest:
               raise SystemExit("Reminder boot recovery receiver is missing")
+          if all(token not in bridge for token in ["days != 1", "days != 3", "days != 7", "days != 14", "days != 30"]):
+              raise SystemExit("Android bridge reminder interval validation is missing")
           print(f"Offline and data safeguards OK; catalog has {len(catalog)} entries, {cases} cases, {boxes} boxes")
           PY
       - uses: actions/setup-java@v4
