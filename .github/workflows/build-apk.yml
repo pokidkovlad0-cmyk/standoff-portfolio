@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Build complete offline catalog database
+        run: python3 scripts/build_catalog_database.py
       - name: Validate catalog data
         run: |
           python3 - <<'PY'
