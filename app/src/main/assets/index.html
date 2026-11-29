@@ -83,6 +83,7 @@ function renderProfile(){
  const summary=document.getElementById('profileSummary');
  try{
   if(!Array.isArray(s.ports)||!s.ports.length)throw new Error('Портфели не найдены');
+  renderAvatar();
   if(!Array.isArray(s.goals))s.goals=[];
   if(summary){
    summary.replaceChildren();
