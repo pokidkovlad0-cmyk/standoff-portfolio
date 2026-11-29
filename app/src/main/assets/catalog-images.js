@@ -57,5 +57,9 @@ window.SO2_IMAGES = {
   "karambit-gold": "catalog-images/karambit-gold.png",
   "kukri-ares": "catalog-images/kukri-ares.png",
   "knifem9-bayonet-ancient": "catalog-images/m9-bayonet-ancient.png",
-  "knifem9-bayonet-blue-blood": "catalog-images/m9-bayonet-blue-blood.png"
+  "knifem9-bayonet-blue-blood": "catalog-images/m9-bayonet-blue-blood.png",
+  "akr12pixelcamouflage": "catalog-images/akr12-pixel-camouflage.png",
+  "knifebutterfly-ripple": "catalog-images/butterfly-ripple.png",
+  "m9bayonetancient": "catalog-images/m9-bayonet-ancient.png",
+  "m9bayonetblueblood": "catalog-images/m9-bayonet-blue-blood.png"
 };
