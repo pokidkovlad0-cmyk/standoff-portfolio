@@ -152,7 +152,12 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
+        settings.setDatabaseEnabled(false);
+        settings.setBlockNetworkLoads(true);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+        settings.setDefaultTextEncodingName("UTF-8");
 
         webView.addJavascriptInterface(new ReminderBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient());
