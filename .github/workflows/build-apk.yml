@@ -49,8 +49,6 @@ jobs:
           receiver = Path("app/src/main/java/com/standoffportfolio/ReminderReceiver.java").read_text(encoding="utf-8")
           catalog_source = Path("app/src/main/assets/catalog.js").read_text(encoding="utf-8")
           catalog_json = catalog_source.split("=", 1)[1].strip().rstrip(";")
-          if not match:
-              raise SystemExit("Catalog export format is invalid")
           catalog = json.loads(catalog_json)
           cases = sum(x.get("category") == "Кейсы" for x in catalog)
           boxes = sum(x.get("category") == "Боксы" for x in catalog)
