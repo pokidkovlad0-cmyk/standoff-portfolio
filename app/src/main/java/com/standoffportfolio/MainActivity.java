@@ -45,25 +45,52 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "Сохранение карточки доступно на Android 10 и новее.", Toast.LENGTH_LONG).show());
                 return;
             }
+            Uri pendingUri = null;
             try {
-                String encoded = dataUrl.substring(dataUrl.indexOf(",") + 1);
+                final String prefix = "data:image/png;base64,";
+                if (dataUrl == null || !dataUrl.startsWith(prefix)) {
+                    throw new IllegalArgumentException("Invalid PNG data URL");
+                }
+                String encoded = dataUrl.substring(prefix.length());
+                if (encoded.isEmpty() || encoded.length() > 6 * 1024 * 1024) {
+                    throw new IllegalArgumentException("PNG payload size is invalid");
+                }
                 byte[] bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT);
+                byte[] pngSignature = new byte[] {(byte) 137, 80, 78, 71, 13, 10, 26, 10};
+                if (bytes.length < pngSignature.length) {
+                    throw new IllegalArgumentException("PNG payload is too short");
+                }
+                for (int i = 0; i < pngSignature.length; i++) {
+                    if (bytes[i] != pngSignature[i]) throw new IllegalArgumentException("Invalid PNG signature");
+                }
+
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.Images.Media.DISPLAY_NAME, "SkinPortfolio-" + System.currentTimeMillis() + ".png");
                 values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
                 values.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Skin Portfolio");
                 values.put(MediaStore.Images.Media.IS_PENDING, 1);
-                Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
-                if (uri == null) throw new IllegalStateException("MediaStore insert failed");
-                try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                pendingUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (pendingUri == null) throw new IllegalStateException("MediaStore insert failed");
+                try (OutputStream output = getContentResolver().openOutputStream(pendingUri)) {
                     if (output == null) throw new IllegalStateException("Output stream unavailable");
                     output.write(bytes);
+                    output.flush();
                 }
                 values.clear();
                 values.put(MediaStore.Images.Media.IS_PENDING, 0);
-                getContentResolver().update(uri, values, null, null);
+                if (getContentResolver().update(pendingUri, values, null, null) <= 0) {
+                    throw new IllegalStateException("Could not publish saved image");
+                }
+                pendingUri = null;
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "Карточка сохранена в Галерею → Pictures/Skin Portfolio", Toast.LENGTH_LONG).show());
             } catch (Exception error) {
+                if (pendingUri != null) {
+                    try {
+                        getContentResolver().delete(pendingUri, null, null);
+                    } catch (Exception ignored) {
+                        // Best-effort cleanup of an incomplete MediaStore entry.
+                    }
+                }
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "Не удалось сохранить карточку.", Toast.LENGTH_LONG).show());
             }
         }
