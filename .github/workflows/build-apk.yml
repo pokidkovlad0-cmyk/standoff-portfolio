@@ -10,6 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cache generated offline catalog images
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/assets/catalog-database-images
+            app/src/main/assets/catalog-database.js
+          key: so2-catalog-images-v1-${{ hashFiles('app/src/main/assets/catalog.js', 'scripts/build_catalog_database.py') }}
+          restore-keys: |
+            so2-catalog-images-v1-
       - name: Build complete offline catalog database
         run: python3 scripts/build_catalog_database.py
       - name: Validate catalog enrichment output
