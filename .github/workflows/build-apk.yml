@@ -93,6 +93,8 @@ jobs:
         run: node scripts/test_portfolios.js
       - name: Test storage persistence
         run: node scripts/test_storage.js
+      - name: Test collector profile
+        run: node scripts/test_profile.js
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
