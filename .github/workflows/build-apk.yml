@@ -15,7 +15,7 @@ jobs:
           python3 - <<'PY'
           import json, re
           source = open("app/src/main/assets/catalog.js", encoding="utf-8").read()
-          match = re.fullmatch(r"window\.SO2_CATALOG = (\[.*\]);?\s*", source, re.S)
+          catalog_json = catalog_source.split("=", 1)[1].strip().rstrip(";")
           if not match:
               raise SystemExit("Catalog export format is invalid")
           items = json.loads(match.group(1))
@@ -50,17 +50,17 @@ jobs:
           manifest = Path("app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
           receiver = Path("app/src/main/java/com/standoffportfolio/ReminderReceiver.java").read_text(encoding="utf-8")
           catalog_source = Path("app/src/main/assets/catalog.js").read_text(encoding="utf-8")
-          match = re.fullmatch(r"window\\.SO2_CATALOG = (\\[.*\\]);?\\s*", catalog_source, re.S)
+          catalog_json = catalog_source.split("=", 1)[1].strip().rstrip(";")
           if not match:
               raise SystemExit("Catalog export format is invalid")
-          catalog = json.loads(match.group(1))
+          catalog = json.loads(catalog_json)
           cases = sum(x.get("category") == "Кейсы" for x in catalog)
           boxes = sum(x.get("category") == "Боксы" for x in catalog)
           if cases < 8 or boxes < 4:
               raise SystemExit(f"Cases/boxes catalog incomplete: {cases}/{boxes}")
           if 'android.permission.INTERNET' in manifest or 'android:usesCleartextTraffic="true"' in manifest:
               raise SystemExit("Offline app must not request internet or allow cleartext traffic")
-          if re.search(r'<(?:script|link)[^>]+(?:src|href)=["\\']https?://', html, re.I):
+          if any(token in html.lower() for token in ["src=\\"http://", "src=\\"https://", "href=\\"http://", "href=\\"https://", "src='http://", "src='https://", "href='http://", "href='https://"]):
               raise SystemExit("App HTML contains an external script or stylesheet")
           for safeguard in ["persistedState=serialized", "localStorage.setItem(KEY,serialized)", "20*1024*1024", "portIds=new Set()", "itemTotal>10000", "Текущие данные будут заменены"]:
               if safeguard not in html:
