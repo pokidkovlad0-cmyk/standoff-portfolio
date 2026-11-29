@@ -88,7 +88,7 @@ jobs:
               raise SystemExit("Offline app must not request internet or allow cleartext traffic")
           if any(token in html.lower() for token in ['src="http', 'href="http', "src='http", "href='http"]):
               raise SystemExit("App HTML contains an external script or stylesheet")
-          for safeguard in ["persistedState=serialized", "localStorage.setItem(KEY,serialized)", "20*1024*1024", "portIds=new Set()", "itemTotal>10000", "Текущие данные будут заменены"]:
+          for safeguard in ["persistedState=serialized", "localStorage.setItem(KEY,serialized)", "20*1024*1024", "portIds=new Set()", "itemTotal>10000", "Текущие данные будут заменены", "slice(-500)", "x.hist.length>500"]:
               if safeguard not in html:
                   raise SystemExit(f"Missing backup/persistence safeguard: {safeguard}")
           if "catch (SecurityException ignored)" not in receiver or "schedule(context, days);" not in receiver:
