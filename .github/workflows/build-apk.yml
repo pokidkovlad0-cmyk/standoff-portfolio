@@ -95,6 +95,8 @@ jobs:
         run: node scripts/test_storage.js
       - name: Test collector profile
         run: node scripts/test_profile.js
+      - name: Test screen navigation
+        run: node scripts/test_navigation.js
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
