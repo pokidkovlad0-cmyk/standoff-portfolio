@@ -48,6 +48,11 @@ public class ReminderReceiver extends BroadcastReceiver {
         int days = prefs.getInt("days", 0);
         if (days < 1) return;
 
+        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+            schedule(context, days);
+            return;
+        }
+
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) {
             if (Build.VERSION.SDK_INT >= 26) {
