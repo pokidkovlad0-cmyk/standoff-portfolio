@@ -133,7 +133,18 @@ jobs:
               !renderSource.includes("normalizeCatalogText(x.name+' '+x.cat+' '+x.coll).includes(term)")) {
             throw new Error('Collection search is not using Russian/transliterated normalization');
           }
-          console.log('Russian search and offline catalog image mapping OK');
+          if (!html.includes("let renderItemsLimit=40,renderItemsKey=''") ||
+              !renderSource.includes("a.slice(0,renderItemsLimit)") ||
+              !renderSource.includes("renderItemsLimit=Math.min(a.length,renderItemsLimit+40)") ||
+              !renderSource.includes("'Показать ещё '") ||
+              !renderSource.includes("if(key!==renderItemsKey)")) {
+            throw new Error('Collection pagination or filter-reset behavior is missing');
+          }
+          if (!html.includes("img.onerror=()=>img.remove()") ||
+              !html.includes("thumb.onerror=()=>thumb.remove()")) {
+            throw new Error('Offline image fallback is missing');
+          }
+          console.log('Russian search, pagination, image fallback and offline catalog mapping OK');
           JS
       - name: Validate offline, backup, and reminder safeguards
         run: |
