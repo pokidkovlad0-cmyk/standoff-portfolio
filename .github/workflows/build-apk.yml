@@ -87,6 +87,13 @@ jobs:
           vm.runInNewContext(html.slice(is, ie) + ';globalThis.imageFor=catalogImageFor;', context);
           const image = context.imageFor({code:'AKRCarbon', name:'AKR Carbon'});
           if (image !== 'catalog-images/akr-carbon.png') throw new Error('Catalog image mapping failed: ' + image);
+          for (const [item, expected] of [
+            [{code:'KnifeButterfly_Ripple',name:'Knife Butterfly Ripple'},'catalog-images/butterfly-ripple.png'],
+            [{code:'M9BayonetAncient',name:'M9Bayonet Ancient'},'catalog-images/m9-bayonet-ancient.png'],
+            [{code:'AKR12PixelCamouflage',name:'AKR12Pixel Camouflage'},'catalog-images/akr12-pixel-camouflage.png']
+          ]) {
+            if (context.imageFor(item) !== expected) throw new Error('Catalog image alias failed: ' + item.code);
+          }
           console.log('Russian search and offline catalog image mapping OK');
           JS
       - name: Validate offline, backup, and reminder safeguards
@@ -104,7 +111,7 @@ jobs:
           image_source = Path("app/src/main/assets/catalog-images.js").read_text(encoding="utf-8")
           image_json = image_source.split("=", 1)[1].strip().rstrip(";")
           images = json.loads(image_json)
-          if len(images) < 28:
+          if len(images) < 60:
               raise SystemExit(f"Offline image manifest too small: {len(images)}")
           missing_images = [path for path in images.values() if not Path("app/src/main/assets", path).is_file()]
           if missing_images:
