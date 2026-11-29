@@ -79,17 +79,19 @@ def download_one(job):
         return item_id, ""
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://standoff-2.com/shop/"})
     try:
-        with urllib.request.urlopen(req, timeout=18) as response:
+        with urllib.request.urlopen(req, timeout=8) as response:
             content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
             data = response.read(4 * 1024 * 1024 + 1)
         if len(data) > 4 * 1024 * 1024 or len(data) < 128:
             return item_id, ""
-        ext = mimetypes.guess_extension(content_type) or Path(urllib.parse.urlparse(url).path).suffix.lower()
-        if ext not in (".png", ".jpg", ".jpeg", ".webp"):
-            if data.startswith(b"\x89PNG\r\n\x1a\n"): ext = ".png"
-            elif data.startswith(b"\xff\xd8"): ext = ".jpg"
-            elif data[:4] == b"RIFF" and data[8:12] == b"WEBP": ext = ".webp"
-            else: return item_id, ""
+        if data.startswith(b"\x89PNG\r\n\x1a\n"):
+            ext = ".png"
+        elif data.startswith(b"\xff\xd8"):
+            ext = ".jpg"
+        elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            ext = ".webp"
+        else:
+            return item_id, ""
         path = IMAGE_DIR / (str(item_id) + ext)
         path.write_bytes(data)
         return item_id, "catalog-database-images/" + path.name
@@ -167,7 +169,7 @@ def main():
     print("Unmatched name samples:", unmatched_samples)
     downloaded = 0
     if download_jobs:
-        with ThreadPoolExecutor(max_workers=10) as pool:
+        with ThreadPoolExecutor(max_workers=32) as pool:
             futures = [pool.submit(download_one, job) for job in download_jobs]
             for future in as_completed(futures):
                 item_id, local_path = future.result()
