@@ -118,7 +118,7 @@ def main():
                     return 0
             except Exception as cache_error:
                 print("Cached catalog could not be preserved:", str(cache_error)[:180])
-        OUT_JS.write_text("window.SO2_CATALOG_DETAILS = {};\\n", encoding="utf-8")
+        OUT_JS.write_text("window.SO2_CATALOG_DETAILS = {};\n", encoding="utf-8")
         print("Catalog enrichment skipped; bundled base catalog retained:", str(exc)[:240])
         return 0
 
