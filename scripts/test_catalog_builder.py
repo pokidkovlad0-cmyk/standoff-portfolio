@@ -21,16 +21,16 @@ class CatalogFallbackTests(unittest.TestCase):
         image_dir = Path(temp.name) / "images"
         if cached_text is not None:
             output.write_text(cached_text, encoding="utf-8")
-        with patch.object(BUILDER, "read_catalog", return_value=[{"id": 1, "code": "AKR", "name": "AKR"}]), \\
-             patch.object(BUILDER, "OUT_JS", output), \\
-             patch.object(BUILDER, "IMAGE_DIR", image_dir), \\
+        with patch.object(BUILDER, "read_catalog", return_value=[{"id": 1, "code": "AKR", "name": "AKR"}]), \
+             patch.object(BUILDER, "OUT_JS", output), \
+             patch.object(BUILDER, "IMAGE_DIR", image_dir), \
              patch.object(BUILDER, "fetch_source", side_effect=RuntimeError("upstream offline")):
             self.assertEqual(BUILDER.main(), 0)
         return output.read_text(encoding="utf-8")
 
     def test_preserves_last_known_good_catalog(self):
         cached = {"AKR": {"rarity": "Legendary", "image": "catalog-database-images/1.png"}}
-        original = "window.SO2_CATALOG_DETAILS = " + json.dumps(cached) + ";\\n"
+        original = "window.SO2_CATALOG_DETAILS = " + json.dumps(cached) + ";\n"
         result = self.run_builder_with_source_failure(original)
         self.assertEqual(result, original)
 
