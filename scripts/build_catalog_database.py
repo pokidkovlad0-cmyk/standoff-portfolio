@@ -121,6 +121,26 @@ def main():
         if name:
             by_name.setdefault(norm(name), []).append(item)
 
+    previous_details = {}
+    if OUT_JS.is_file():
+        try:
+            previous_text = OUT_JS.read_text(encoding="utf-8")
+            previous_payload = previous_text.split("=", 1)[1].strip().rstrip(";")
+            parsed_previous = json.loads(previous_payload)
+            if isinstance(parsed_previous, dict):
+                previous_details = parsed_previous
+        except Exception as exc:
+            print("Previous enrichment cache could not be read:", str(exc)[:160])
+
+    def cached_image(code):
+        old = previous_details.get(code, {})
+        path = old.get("image") if isinstance(old, dict) else ""
+        if isinstance(path, str) and path.startswith("catalog-database-images/"):
+            candidate = ASSETS / path
+            if candidate.is_file() and candidate.stat().st_size >= 128:
+                return path
+        return ""
+
     details = {}
     download_jobs = []
     matched = 0
@@ -141,7 +161,13 @@ def main():
             # Try the site's predictable image-by-game-ID path even when its
             # metadata API does not list this item.
             fallback_url = f"https://standoff-2.com/wp-content/themes/overworld/assets/img/skins/{entry['id']}.png"
-            download_jobs.append((entry["id"], fallback_url))
+            record = {}
+            cached = cached_image(entry["code"])
+            if cached:
+                record["image"] = cached
+                details[entry["code"]] = record
+            else:
+                download_jobs.append((entry["id"], fallback_url))
             continue
         item = next((candidate for candidate in candidates if image_url(candidate)), candidates[0])
         category = entry.get("category", "unknown")
@@ -160,7 +186,11 @@ def main():
         url = image_url(item)
         if url:
             record["sourceImage"] = url
-            download_jobs.append((entry["id"], url))
+            cached = cached_image(entry["code"])
+            if cached:
+                record["image"] = cached
+            else:
+                download_jobs.append((entry["id"], url))
         if record:
             details[entry["code"]] = record
             matched += 1
@@ -171,6 +201,7 @@ def main():
     print("Matched by category:", matched_by_category)
     print("Unmatched by category:", unmatched_by_category)
     print("Unmatched name samples:", unmatched_samples)
+    print("Reused cached offline images:", sum(1 for entry in catalog if cached_image(entry["code"])))
     downloaded = 0
     if download_jobs:
         with ThreadPoolExecutor(max_workers=32) as pool:
