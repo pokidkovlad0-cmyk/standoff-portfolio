@@ -2,10 +2,12 @@ const fs = require('fs');
 const vm = require('vm');
 
 const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-const start = html.indexOf('function switchPort(v)');
-const end = html.indexOf('function snap()', start);
-if (start < 0 || end < 0) throw new Error('Could not isolate portfolio management functions');
-const source = html.slice(start, end);
+const switchStart = html.indexOf('function switchPort(v)');
+const dialogStart = html.indexOf('function textDialog(', switchStart);
+const createStart = html.indexOf('function newPort()', dialogStart);
+const end = html.indexOf('function snap()', createStart);
+if (switchStart < 0 || dialogStart < 0 || createStart < 0 || end < 0) throw new Error('Could not isolate portfolio management functions');
+const source = html.slice(switchStart, dialogStart) + html.slice(createStart, end);
 
 function setup(options = {}) {
   const alerts = [];
