@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test offline catalog fallback
+        run: python3 scripts/test_catalog_builder.py
       - name: Cache generated offline catalog images
         uses: actions/cache@v4
         with:
