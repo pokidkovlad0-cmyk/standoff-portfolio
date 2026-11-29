@@ -79,7 +79,7 @@ jobs:
           const ns = html.indexOf('function normalizeCatalogText');
           const ne = html.indexOf('function showCatalogMatches', ns);
           vm.runInNewContext(html.slice(ns, ne) + ';globalThis.norm=normalizeCatalogText;', context);
-          for (const [query, expected] of [['акр карбон','akr carbon'],['бабочка','butterfly'],['керамбит дракон стекло','karambit dragon glass'],['шарп кейс','sharp']]) {
+          for (const [query, expected] of [['акр карбон','akr carbon'],['бабочка','butterfly'],['керамбит дракон стекло','karambit dragon glass'],['шарп кейс','sharp'],['авм феникс','awm phoenix'],['бабочка риппл','butterfly ripple'],['акр самурай','akr samurai']]) {
             if (context.norm(query) !== expected) throw new Error('Russian search failed: ' + query + ' => ' + context.norm(query));
           }
           const is = html.indexOf('function catalogImageFor');
