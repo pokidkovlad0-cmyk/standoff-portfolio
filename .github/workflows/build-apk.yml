@@ -29,6 +29,34 @@ jobs:
               raise SystemExit("Catalog contains placeholder sticker names")
           print(f"Catalog OK: {len(items)} items")
           PY
+      - name: Test saved-data normalization
+        run: |
+          node <<'JS'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          const start = html.indexOf("const KEY='skinPortfolio.v1'");
+          const end = html.indexOf('s=load();', start);
+          if (start < 0 || end < 0) throw new Error('Could not isolate saved-data loader');
+          const fixture = {
+            active: 'duplicate',
+            ports: [
+              {id: 'duplicate', name: 'First', items: [{id: 'item', name: 'A', price: 1, qty: 1}, {id: 'item', name: 'B', price: 2, qty: 1}], snap: []},
+              {id: 'duplicate', name: 'Second', items: [{id: 'item', name: 'C', price: 3, qty: 1}], snap: []}
+            ],
+            wishes: [], goals: [], rem: 0, last: 0
+          };
+          const context = {
+            localStorage: {getItem: key => key === 'skinPortfolio.v1' ? JSON.stringify(fixture) : null},
+            JSON, Date, Number, Math
+          };
+          vm.runInNewContext(html.slice(start, end) + ';globalThis.result=load();', context);
+          const result = context.result;
+          if (new Set(result.ports.map(p => p.id)).size !== result.ports.length) throw new Error('Duplicate portfolio IDs were not repaired');
+          if (new Set(result.ports[0].items.map(i => i.id)).size !== result.ports[0].items.length) throw new Error('Duplicate item IDs were not repaired');
+          if (result.ports[0].items.length !== 2 || result.ports[1].items.length !== 1) throw new Error('Normalization lost collection items');
+          console.log('Saved-data normalization OK: duplicate IDs repaired without losing items');
+          JS
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
