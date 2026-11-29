@@ -56,7 +56,7 @@ jobs:
               raise SystemExit(f"Cases/boxes catalog incomplete: {cases}/{boxes}")
           if 'android.permission.INTERNET' in manifest or 'android:usesCleartextTraffic="true"' in manifest:
               raise SystemExit("Offline app must not request internet or allow cleartext traffic")
-          if any(token in html.lower() for token in ["src=\\"http://", "src=\\"https://", "href=\\"http://", "href=\\"https://", "src='http://", "src='https://", "href='http://", "href='https://"]):
+          if any(token in html.lower() for token in ['src="http', 'href="http', "src='http", "href='http"]):
               raise SystemExit("App HTML contains an external script or stylesheet")
           for safeguard in ["persistedState=serialized", "localStorage.setItem(KEY,serialized)", "20*1024*1024", "portIds=new Set()", "itemTotal>10000", "Текущие данные будут заменены"]:
               if safeguard not in html:
