@@ -27,5 +27,13 @@ window.SO2_IMAGES = {
   "mp7-lich": "catalog-images/mp7-lich.png",
   "usp-chameleon": "catalog-images/usp-chameleon.png",
   "usp-fiend": "catalog-images/usp-fiend.png",
-  "usp-pisces": "catalog-images/usp-pisces.png"
+  "usp-pisces": "catalog-images/usp-pisces.png",
+  "akr12railgun": "catalog-images/akr12-railgun.png",
+  "deagle-ace": "catalog-images/desert-eagle-ace.png",
+  "deagleace": "catalog-images/desert-eagle-ace.png",
+  "deagleblood": "catalog-images/desert-eagle-blood.png",
+  "deaglepredator": "catalog-images/desert-eagle-predator.png",
+  "m9bayonetuniverse": "catalog-images/m9-bayonet-universe.png",
+  "p90ghoul": "catalog-images/p90-ghoul.png",
+  "p90radiation": "catalog-images/p90-radiation.png"
 };
