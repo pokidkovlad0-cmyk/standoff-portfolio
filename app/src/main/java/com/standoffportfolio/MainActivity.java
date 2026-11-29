@@ -6,6 +6,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.content.ContentValues;
+import android.content.Intent;
+import android.os.Environment;
 import android.net.Uri;
 import android.provider.MediaStore;
 import android.widget.Toast;
@@ -13,11 +15,15 @@ import java.io.OutputStream;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private static final int REQUEST_NOTIFICATIONS = 301;
+    private static final int REQUEST_BACKUP_FILE = 302;
+    private ValueCallback<Uri[]> backupFileCallback;
     private WebView webView;
     private int pendingReminderDays = 0;
 
@@ -101,6 +107,36 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void saveBackup(String json) {
+            if (Build.VERSION.SDK_INT < 29) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Экспорт резервной копии доступен на Android 10 и новее.", Toast.LENGTH_LONG).show());
+                return;
+            }
+            Uri pendingUri = null;
+            try {
+                if (json == null || json.isEmpty() || json.length() > 20 * 1024 * 1024) throw new IllegalArgumentException("Backup size is invalid");
+                byte[] bytes = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, "Skin-Portfolio-Backup-" + System.currentTimeMillis() + ".json");
+                values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Skin Portfolio");
+                values.put(MediaStore.Downloads.IS_PENDING, 1);
+                pendingUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (pendingUri == null) throw new IllegalStateException("MediaStore insert failed");
+                try (OutputStream output = getContentResolver().openOutputStream(pendingUri)) {
+                    if (output == null) throw new IllegalStateException("Output stream unavailable");
+                    output.write(bytes); output.flush();
+                }
+                values.clear(); values.put(MediaStore.Downloads.IS_PENDING, 0);
+                if (getContentResolver().update(pendingUri, values, null, null) <= 0) throw new IllegalStateException("Could not publish backup");
+                pendingUri = null;
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Резервная копия сохранена в Загрузки/Skin Portfolio", Toast.LENGTH_LONG).show());
+            } catch (Exception error) {
+                if (pendingUri != null) { try { getContentResolver().delete(pendingUri, null, null); } catch (Exception ignored) { } }
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Не удалось сохранить резервную копию.", Toast.LENGTH_LONG).show());
+            }
+        }
+        @JavascriptInterface
         public void cancelReminder() {
             runOnUiThread(() -> ReminderReceiver.cancel(MainActivity.this));
         }
@@ -120,10 +156,32 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new ReminderBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (backupFileCallback != null) backupFileCallback.onReceiveValue(null);
+                backupFileCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("application/json");
+                try { startActivityForResult(intent, REQUEST_BACKUP_FILE); }
+                catch (Exception error) { backupFileCallback = null; callback.onReceiveValue(null); Toast.makeText(MainActivity.this, "Не удалось открыть выбор файла.", Toast.LENGTH_LONG).show(); }
+                return true;
+            }
+        });
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_BACKUP_FILE && backupFileCallback != null) {
+            Uri[] result = resultCode == RESULT_OK && data != null && data.getData() != null ? new Uri[] { data.getData() } : null;
+            backupFileCallback.onReceiveValue(result);
+            backupFileCallback = null;
+        }
+    }
     @Override
     public void onBackPressed() {
         if (webView == null) {
