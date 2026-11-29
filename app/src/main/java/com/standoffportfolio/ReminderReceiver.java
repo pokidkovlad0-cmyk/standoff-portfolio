@@ -48,13 +48,14 @@ public class ReminderReceiver extends BroadcastReceiver {
         int days = prefs.getInt("days", 0);
         if (days < 1) return;
 
-        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+        if (Intent.ACTION_BOOT_COMPLETED.equals(intent != null ? intent.getAction() : null)) {
             schedule(context, days);
             return;
         }
 
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) {
+            try {
             if (Build.VERSION.SDK_INT >= 26) {
                 NotificationChannel channel = new NotificationChannel(CHANNEL, "Обновление цен", NotificationManager.IMPORTANCE_DEFAULT);
                 channel.setDescription("Напоминания о ручном обновлении цен предметов");
@@ -76,6 +77,10 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setAutoCancel(true)
                 .build();
             manager.notify(1703, notification);
+            } catch (SecurityException ignored) {
+                // Notification permission may be revoked after scheduling.
+                // Keep the reminder alive; the user can re-enable notifications later.
+            }
         }
         schedule(context, days);
     }
