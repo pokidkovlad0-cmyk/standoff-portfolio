@@ -102,7 +102,7 @@ def main():
     try:
         source = fetch_source()
     except Exception as exc:
-        OUT_JS.write_text("window.SO2_CATALOG_DETAILS = window.SO2_CATALOG_DETAILS || {};\n", encoding="utf-8")
+        OUT_JS.write_text("window.SO2_CATALOG_DETAILS = {};\n", encoding="utf-8")
         print("Catalog enrichment skipped; bundled base catalog retained:", str(exc)[:240])
         return 0
 
