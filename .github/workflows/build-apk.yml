@@ -90,7 +90,10 @@ jobs:
           for (const [item, expected] of [
             [{code:'KnifeButterfly_Ripple',name:'Knife Butterfly Ripple'},'catalog-images/butterfly-ripple.png'],
             [{code:'M9BayonetAncient',name:'M9Bayonet Ancient'},'catalog-images/m9-bayonet-ancient.png'],
-            [{code:'AKR12PixelCamouflage',name:'AKR12Pixel Camouflage'},'catalog-images/akr12-pixel-camouflage.png']
+            [{code:'AKR12PixelCamouflage',name:'AKR12Pixel Camouflage'},'catalog-images/akr12-pixel-camouflage.png'],
+            [{code:'M4A1_SparklingGaze',name:'M4A1 Sparkling Gaze'},'catalog-images/m4a1-sparkling-gaze.png'],
+            [{code:'KnifeTanto_Glitch',name:'Knife Tanto Glitch'},'catalog-images/tanto-glitch.png'],
+            [{code:'G22_WhiteCarbon',name:'G22 White Carbon'},'catalog-images/g22-white-carbon.png']
           ]) {
             if (context.imageFor(item) !== expected) throw new Error('Catalog image alias failed: ' + item.code);
           }
