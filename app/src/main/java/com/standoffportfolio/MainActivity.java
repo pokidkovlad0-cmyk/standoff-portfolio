@@ -169,13 +169,27 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 String[] accepted = params.getAcceptTypes();
-                String mime = "application/json";
+                boolean imageRequest = false;
                 if (accepted != null) {
                     for (String type : accepted) {
-                        if (type != null && type.startsWith("image/")) { mime = "image/*"; break; }
+                        if (type != null && type.trim().startsWith("image/")) {
+                            imageRequest = true;
+                            break;
+                        }
                     }
                 }
-                intent.setType(mime);
+                if (imageRequest) {
+                    intent.setType("image/*");
+                } else {
+                    // Some Android document providers do not index application/json
+                    // as a selectable top-level MIME type. A wildcard plus MIME filters
+                    // keeps JSON backups visible in Files/Downloads providers.
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+                        "application/json", "text/json"
+                    });
+                }
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try { startActivityForResult(intent, REQUEST_BACKUP_FILE); }
                 catch (Exception error) { backupFileCallback = null; callback.onReceiveValue(null); Toast.makeText(MainActivity.this, "Не удалось открыть выбор файла.", Toast.LENGTH_LONG).show(); }
                 return true;
