@@ -127,6 +127,15 @@ jobs:
           catalog_source = Path("app/src/main/assets/catalog.js").read_text(encoding="utf-8")
           catalog_json = catalog_source.split("=", 1)[1].strip().rstrip(";")
           catalog = json.loads(catalog_json)
+          details_source = Path("app/src/main/assets/catalog-database.js").read_text(encoding="utf-8")
+          details_json = details_source.split("=", 1)[1].strip().rstrip(";")
+          details = json.loads(details_json)
+          if len(details) > len(catalog):
+              raise SystemExit("Catalog enrichment contains more records than the base catalog")
+          missing_detail_images = [x.get("image") for x in details.values() if x.get("image") and not Path("app/src/main/assets", x["image"]).is_file()]
+          if missing_detail_images:
+              raise SystemExit(f"Generated offline catalog images missing: {missing_detail_images[:5]}")
+          print(f"Offline catalog details validated: {len(details)} enriched records")
           image_source = Path("app/src/main/assets/catalog-images.js").read_text(encoding="utf-8")
           image_json = image_source.split("=", 1)[1].strip().rstrip(";")
           images = json.loads(image_json)
