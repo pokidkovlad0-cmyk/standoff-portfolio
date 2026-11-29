@@ -41,7 +41,7 @@ jobs:
           const fixture = {
             active: 'duplicate',
             ports: [
-              {id: 'duplicate', name: 'First', items: [{id: 'item', name: 'A', price: 1, qty: 1}, {id: 'item', name: 'B', price: 2, qty: 1}], snap: []},
+              {id: 'duplicate', name: 'First', items: [{id: 'item', name: 'A', price: 1, qty: 1, hist: [{date: '2026-01-01T00:00:00.000Z', price: 1}, {date: 'bad-date', price: 9}, {date: '2026-01-02T00:00:00.000Z', price: -1}]}, {id: 'item', name: 'B', price: 2, qty: 1, hist: [{date: '2026-01-03T00:00:00.000Z', price: 2}]}], snap: [{date: '2026-01-01T00:00:00.000Z', value: 3}, {date: 'bad-date', value: 5}, {date: '2026-01-02T00:00:00.000Z', value: -1}]},
               {id: 'duplicate', name: 'Second', items: [{id: 'item', name: 'C', price: 3, qty: 1}], snap: []}
             ],
             wishes: [], goals: [], rem: 0, last: 0
@@ -55,6 +55,8 @@ jobs:
           if (new Set(result.ports.map(p => p.id)).size !== result.ports.length) throw new Error('Duplicate portfolio IDs were not repaired');
           if (new Set(result.ports[0].items.map(i => i.id)).size !== result.ports[0].items.length) throw new Error('Duplicate item IDs were not repaired');
           if (result.ports[0].items.length !== 2 || result.ports[1].items.length !== 1) throw new Error('Normalization lost collection items');
+          if (result.ports[0].items[0].hist.length !== 1 || result.ports[0].items[1].hist.length !== 1) throw new Error('Invalid price history entries were not removed');
+          if (result.ports[0].snap.length !== 1) throw new Error('Invalid portfolio snapshots were not removed');
           console.log('Saved-data normalization OK: duplicate IDs repaired without losing items');
           JS
       - name: Validate embedded JavaScript
