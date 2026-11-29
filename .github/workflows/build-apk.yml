@@ -98,6 +98,18 @@ jobs:
               raise SystemExit("Reminder boot recovery receiver is missing")
           if all(token not in bridge for token in ["days != 1", "days != 3", "days != 7", "days != 14", "days != 30"]):
               raise SystemExit("Android bridge reminder interval validation is missing")
+          checks = ["AndroidBridge.saveBackup", 'id="totalHistoryChart"', "function drawTotalHistory()", '"акр":"akr"', "function textDialog("]
+          for token in checks:
+              if token not in html:
+                  raise SystemExit(f"Missing requested app feature: {token}")
+          if 'id="wishlist"' in html or 'data-tab="wishlist"' in html:
+              raise SystemExit("Wishlist navigation and screen should be removed")
+          if 'id="rar"' in html or 'id="coll"' in html:
+              raise SystemExit("Rarity and collection fields should not appear in the add form")
+          for token in ["public void saveBackup(String json)", "onShowFileChooser", "ACTION_OPEN_DOCUMENT", "MediaStore.Downloads.EXTERNAL_CONTENT_URI"]:
+              if token not in bridge:
+                  raise SystemExit(f"Missing Android backup support: {token}")
+          print("Requested UI, history, search and backup checks passed")
           print(f"Offline and data safeguards OK; catalog has {len(catalog)} entries, {cases} cases, {boxes} boxes")
           PY
       - uses: actions/setup-java@v4
