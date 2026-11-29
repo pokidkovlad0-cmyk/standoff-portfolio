@@ -15,8 +15,8 @@ jobs:
           python3 - <<'PY'
           import re
           html = open("app/src/main/assets/index.html", encoding="utf-8").read()
-          scripts = re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>', html, re.S)
-          open("/tmp/skin-portfolio.js", "w", encoding="utf-8").write("\\n".join(s for s in scripts if s.strip()))
+          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
+          open("/tmp/skin-portfolio.js", "w", encoding="utf-8").write("\n".join(s for s in scripts if s.strip()))
           PY
           node --check /tmp/skin-portfolio.js
           node --check app/src/main/assets/catalog.js
