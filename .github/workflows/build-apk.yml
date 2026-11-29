@@ -91,6 +91,8 @@ jobs:
         run: node scripts/test_goals.js
       - name: Test portfolio management
         run: node scripts/test_portfolios.js
+      - name: Test storage persistence
+        run: node scripts/test_storage.js
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
