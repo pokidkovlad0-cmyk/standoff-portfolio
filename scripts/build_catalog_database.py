@@ -26,7 +26,7 @@ API = "https://standoff-2.com/skins-new.php?command=getModelInfo"
 UA = "SkinPortfolioCatalogBuilder/1.0 (offline catalog enrichment)"
 
 def norm(value):
-    return re.sub(r"[^a-z0-9]", "", str(value or "").lower())
+    return re.sub(r"(stattrack|stattrack)$", "", re.sub(r"[^a-z0-9]", "", str(value or "").lower()))
 
 def read_catalog():
     source = CATALOG.read_text(encoding="utf-8")
@@ -60,7 +60,7 @@ def pick(item, *keys):
     return None
 
 def image_url(item):
-    value = pick(item, "image", "imageUrl", "image_url", "imageURL", "img", "icon", "picture", "preview", "imagePath", "imgUrl", "img_url", "iconUrl", "icon_url", "imageLink", "image_link", "previewUrl", "thumbnail", "texture")
+    value = pick(item, "image", "imageUrl", "image_url", "imageURL", "img", "icon", "picture", "preview", "imagePath", "imgUrl", "img_url", "iconUrl", "icon_url", "imageLink", "image_link", "previewUrl", "thumbnail", "texture", "id_Img", "idImg")
     if isinstance(value, dict):
         value = value.get("url") or value.get("src")
     if not isinstance(value, str) or not value.strip():
@@ -117,14 +117,22 @@ def main():
     details = {}
     download_jobs = []
     matched = 0
+    matched_by_category = {}
+    unmatched_by_category = {}
+    unmatched_samples = []
     for entry in catalog:
         candidates = by_name.get(norm(entry.get("name")), [])
         if not candidates:
             # Try code-like labels after removing common separators.
             candidates = by_name.get(norm(entry.get("code")), [])
         if not candidates:
+            unmatched_by_category[entry.get("category", "unknown")] = unmatched_by_category.get(entry.get("category", "unknown"), 0) + 1
+            if len(unmatched_samples) < 30:
+                unmatched_samples.append(entry.get("name", ""))
             continue
-        item = candidates[0]
+        item = next((candidate for candidate in candidates if image_url(candidate)), candidates[0])
+        category = entry.get("category", "unknown")
+        matched_by_category[category] = matched_by_category.get(category, 0) + 1
         record = {}
         for dest, keys in {
             "rarity": ("rarity", "Rarity", "rare", "quality"),
@@ -147,6 +155,9 @@ def main():
     sample = next((x for x in source if isinstance(x, dict) and pick(x, "name", "Name", "skinName", "title")), {})
     print("Sample source item:", json.dumps(sample, ensure_ascii=False)[:2200])
     print("Image-like fields:", {k: (str(v)[:220] if not isinstance(v, (dict, list)) else type(v).__name__) for k, v in sample.items() if any(token in str(k).lower() for token in ("image", "img", "icon", "photo", "preview", "thumb", "texture", "url"))})
+    print("Matched by category:", matched_by_category)
+    print("Unmatched by category:", unmatched_by_category)
+    print("Unmatched name samples:", unmatched_samples)
     downloaded = 0
     if download_jobs:
         with ThreadPoolExecutor(max_workers=10) as pool:
