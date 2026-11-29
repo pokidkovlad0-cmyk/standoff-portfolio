@@ -97,6 +97,8 @@ jobs:
         run: node scripts/test_profile.js
       - name: Test screen navigation
         run: node scripts/test_navigation.js
+      - name: Test item CRUD and images
+        run: node scripts/test_items_images.js
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
