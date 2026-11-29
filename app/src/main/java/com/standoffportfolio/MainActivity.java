@@ -163,7 +163,14 @@ public class MainActivity extends Activity {
                 backupFileCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("application/json");
+                String[] accepted = params.getAcceptTypes();
+                String mime = "application/json";
+                if (accepted != null) {
+                    for (String type : accepted) {
+                        if (type != null && type.startsWith("image/")) { mime = "image/*"; break; }
+                    }
+                }
+                intent.setType(mime);
                 try { startActivityForResult(intent, REQUEST_BACKUP_FILE); }
                 catch (Exception error) { backupFileCallback = null; callback.onReceiveValue(null); Toast.makeText(MainActivity.this, "Не удалось открыть выбор файла.", Toast.LENGTH_LONG).show(); }
                 return true;
