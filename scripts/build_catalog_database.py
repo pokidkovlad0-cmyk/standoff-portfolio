@@ -104,7 +104,21 @@ def main():
     try:
         source = fetch_source()
     except Exception as exc:
-        OUT_JS.write_text("window.SO2_CATALOG_DETAILS = {};\n", encoding="utf-8")
+        # Keep the last known-good offline metadata and image manifest when
+        # the upstream service is temporarily unavailable. The CI cache may
+        # contain a complete catalog from a previous successful build.
+        if OUT_JS.is_file():
+            try:
+                previous_text = OUT_JS.read_text(encoding="utf-8")
+                previous_payload = previous_text.split("=", 1)[1].strip().rstrip(";")
+                previous_details = json.loads(previous_payload)
+                if isinstance(previous_details, dict) and previous_details:
+                    print("Catalog enrichment source unavailable; preserving cached offline catalog:",
+                          len(previous_details), "records;", str(exc)[:180])
+                    return 0
+            except Exception as cache_error:
+                print("Cached catalog could not be preserved:", str(cache_error)[:180])
+        OUT_JS.write_text("window.SO2_CATALOG_DETAILS = {};\\n", encoding="utf-8")
         print("Catalog enrichment skipped; bundled base catalog retained:", str(exc)[:240])
         return 0
 
