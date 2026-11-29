@@ -83,6 +83,8 @@ jobs:
           if (result.ports[0].snap.length !== 1) throw new Error('Invalid portfolio snapshots were not removed');
           console.log('Saved-data normalization OK: duplicate IDs repaired without losing items');
           JS
+      - name: Test backup restore safeguards
+        run: node scripts/test_backup_restore.js
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
